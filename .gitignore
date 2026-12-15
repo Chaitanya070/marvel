@@ -5,6 +5,8 @@ playwright-report/
 preview-*.png
 corrections.ndjson
 .env
+.env.*
+.vercel/
 .release/
 Nexus-publish*.zip
 audit/tooling/node_modules/

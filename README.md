@@ -25,6 +25,14 @@ Run `npm test` with Google Chrome installed. The suite starts or reuses the prev
 
 ## Publishing notes
 
+### Vercel
+
+Import the GitHub repository at its root and deploy `main`. The checked-in [vercel.json](vercel.json) selects the Other preset, runs the site build and serves `dist`. No separate start command or domain variable is needed. The build uses the Vercel production domain for canonical links. Set `SITE_URL` only to override it with another HTTPS origin.
+
+Contact links to public GitHub Issues by default on Vercel. To enable the private inbox, connect a **private** Vercel Blob store to the project, set `NEXUS_PRIVATE_INBOX=1` and redeploy. The connection must provide `BLOB_STORE_ID` or `BLOB_READ_WRITE_TOKEN` at build and runtime. Test with a non-sensitive suggestion and confirm a JSON file appears in the private corrections folder. Keep tokens out of source control.
+
+### Standalone Node server
+
 Run `npm run release` to create a standalone archive. The Windows build creates `Nexus-publish.zip`. Unpack on a Node host, set `SITE_URL` and `CORRECTIONS_FILE`, and run `npm start`. Read [PUBLISH.md](PUBLISH.md) for storage, domain, health check and rollback instructions. The package contains only generated pages, licensed assets, browser modules, the runtime server, package metadata and instructions. No dependency installation is needed on the host.
 
 Use `NODE_ENV=production` with the source project for a production build on startup, or use the prebuilt package which always runs in production mode. The server writes each suggestion to a private file. It sends no email. The deployment guide describes persistent storage and the site owner's review workflow.

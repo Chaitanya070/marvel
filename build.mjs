@@ -1,7 +1,10 @@
 import fs from 'node:fs'
 import {events,characters,reviewed} from './src/catalog.mjs'
 import {header,footer,recovery,timeline,movies,guide,directory,character,detail,about,sourcePage,faqPage,contact,esc,heading} from './src/ui.mjs'
-const originUrl=new URL(process.env.SITE_URL||'http://127.0.0.1:'+(process.env.PORT||4180))
+const vercelHost=process.env.VERCEL_PROJECT_PRODUCTION_URL||process.env.VERCEL_URL
+const onVercel=process.env.VERCEL==='1'||!!vercelHost
+const defaultOrigin=onVercel?'https://'+(vercelHost||'marvel-two-blond.vercel.app'):'http://127.0.0.1:'+(process.env.PORT||4180)
+const originUrl=new URL(process.env.SITE_URL||defaultOrigin)
 if(!['http:','https:'].includes(originUrl.protocol)||originUrl.pathname!=='/'||originUrl.search||originUrl.hash||originUrl.username||originUrl.password)throw Error('SITE_URL must be the root origin, for example https://your-domain.example')
 export const origin=originUrl.origin
 const out=process.env.NEXUS_OUTPUT||'dist'
@@ -48,7 +51,8 @@ make('watch-guide/','Watch Guide','Start watching the MCU with curated viewing p
 make('movies/','Marvel Movies','Explore MCU movies and other Marvel adaptations by release date and continuity.',movies())
 make('characters/','Characters','Explore character appearances by date or release order.',directory())
 make('quiz/','Fan Quiz','Test your knowledge of Marvel characters, artifacts and universes.',heading('Fan Quiz','Five questions about the MCU. No major spoilers.')+`<section id="quiz" class="box" aria-live="polite"><noscript>${recovery('The quiz')}</noscript></section>`)
-for(const [path,title,fn] of [['about','About Nexus',about],['sources','Sources & corrections',sourcePage],['faq','FAQ',faqPage],['contact','Contact',contact]])make(path+'/',title,title+' for the independent Nexus timeline project.',fn())
+const privateInbox=!onVercel||(process.env.NEXUS_PRIVATE_INBOX==='1'&&!!(process.env.BLOB_STORE_ID||process.env.BLOB_READ_WRITE_TOKEN))
+for(const [path,title,fn] of [['about','About Nexus',about],['sources','Sources & corrections',sourcePage],['faq','FAQ',faqPage],['contact','Contact',()=>contact(privateInbox)]])make(path+'/',title,title+' for the independent Nexus timeline project.',fn())
 for(const e of events)make('event/'+e.id+'/',e.title,e.synopsis,`<a href="/?world=${encodeURIComponent(e.world)}&lore=${+!e.release}#${e.id}" class="back" id="back">← Timeline</a>`+detail(e),{'@type':e.format==='Film'?'Movie':e.format==='Series'?'TVSeries':'CreativeWork',...(e.release?{datePublished:e.release}:{})},e.artwork)
 for(const [id,[name,alias,img]] of Object.entries(characters))make('characters/'+id+'/',name+' · Character',name+' ('+alias+') appearances, teams and timeline connections.',character(id),{},'/assets/'+img+'.webp')
 fs.writeFileSync(out+'/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(url=>`<url><loc>${url}</loc><lastmod>${reviewed}</lastmod></url>`).join('')}</urlset>`)

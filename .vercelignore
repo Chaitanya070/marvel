@@ -1,0 +1,17 @@
+.env*
+.release/
+*.ndjson
+*.zip
+*.tar.gz
+preview-*.png
+preview.mjs
+audit/
+dist/
+node_modules/
+test-results/
+tests/
+playwright-report/
+playwright.config.mjs
+check-routes.mjs
+release.mjs
+server.mjs
